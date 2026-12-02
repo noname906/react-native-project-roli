@@ -1,1 +1,437 @@
-# Útinapló – megoldás (1–5. feladat)\n\nA kód az 5. feladat utáni végállapotot mutatja, mert a feladatok egymásra épülnek. A kiinduló projekt `App.js` fájlját le kell cserélni, a többi fájl új.\n\n```\nprojekt/\n├── App.js                      (lecserélve)\n├── components/\n│   ├── Bejegyzes.js            (1., 2., 5. feladat)\n│   └── TemaValtoGomb.js        (5. feladat)\n├── hooks/\n│   └── useBejegyzesek.js       (3. feladat)\n└── context/\n    └── TemaContext.js          (5. feladat)\n```\n\n---\n\n## context/TemaContext.js\n\n```js\nimport { createContext } from 'react';\n\n// A két téma színei\nexport const temak = {\n  vilagos: {\n    hatter: '#f2f2f2',\n    kartya: '#ffffff',\n    szoveg: '#222222',\n    masodlagos: '#555555',\n    keret: '#cccccc',\n  },\n  sotet: {\n    hatter: '#121212',\n    kartya: '#1e1e1e',\n    szoveg: '#eeeeee',\n    masodlagos: '#aaaaaa',\n    keret: '#444444',\n  },\n};\n\n// Alapértelmezett érték: Provider nélkül ez érvényes\nexport const TemaContext = createContext({\n  tema: 'vilagos',\n  temaValtas: () => {},\n});\n```\n\n---\n\n## hooks/useBejegyzesek.js\n\n```js\nimport { useState, useEffect } from 'react';\n\nconst MINTA_BEJEGYZESEK = [\n  {\n    id: '1',\n    cim: 'Hétvége a Balatonnál',\n    hely: 'Tihany',\n    leiras: 'Levendulamezők és csodás kilátás a tóra.',\n    kedvenc: true,\n  },\n  {\n    id: '2',\n    cim: 'Városnézés',\n    hely: 'Budapest',\n    kedvenc: false,\n  },\n  {\n    id: '3',\n    cim: 'Túra a hegyekben',\n    hely: 'Mátra',\n    leiras: 'Felmásztunk a Kékestetőre.',\n    kedvenc: false,\n  },\n];\n\nexport default function useBejegyzesek() {\n  const [bejegyzesek, setBejegyzesek] = useState([]);\n  const [betolt, setBetolt] = useState(true);\n\n  // Kezdeti adatok betöltése (szimulált késleltetéssel, mintha egy API-ból jönne)\n  useEffect(() => {\n    const id = setTimeout(() => {\n      setBejegyzesek(MINTA_BEJEGYZESEK);\n      setBetolt(false);\n    }, 1000);\n\n    // takarítás: ha a komponens eltűnik betöltés előtt\n    return () => clearTimeout(id);\n  }, []);\n\n  // Új bejegyzés a lista végére – a régi tömböt nem módosítjuk\n  const hozzaad = (cim, hely, leiras) => {\n    const ujBejegyzes = {\n      id: Date.now().toString(),\n      cim,\n      hely,\n      leiras,\n      kedvenc: false,\n    };\n    setBejegyzesek(b => [...b, ujBejegyzes]);\n  };\n\n  // Kedvenc megjelölése / eltávolítása (átváltás)\n  const kedvencValtas = id => {\n    setBejegyzesek(b =>\n      b.map(bejegyzes =>\n        bejegyzes.id === id\n          ? { ...bejegyzes, kedvenc: !bejegyzes.kedvenc }\n          : bejegyzes\n      )\n    );\n  };\n\n  return { bejegyzesek, betolt, hozzaad, kedvencValtas };\n}\n```\n\n---\n\n## components/Bejegyzes.js\n\n```js\nimport { useContext } from 'react';\nimport { View, Text, Button, StyleSheet } from 'react-native';\nimport { TemaContext, temak } from '../context/TemaContext';\n\nexport default function Bejegyzes({ cim, hely, leiras, kedvenc, onKedvencValtas }) {\n  // A témát a Contextből olvassuk, nem propként kapjuk\n  const { tema } = useContext(TemaContext);\n  const szinek = temak[tema];\n\n  return (\n    <View\n      style={[\n        styles.kartya,\n        { backgroundColor: szinek.kartya, borderColor: szinek.keret },\n      ]}\n    >\n      <Text style={[styles.cim, { color: szinek.szoveg }]}>\n        {kedvenc ? '★ ' : ''}{cim}\n      </Text>\n      <Text style={[styles.hely, { color: szinek.masodlagos }]}>📍 {hely}</Text>\n\n      {/* A leírás csak akkor jelenik meg, ha meg van adva */}\n      {leiras ? (\n        <Text style={[styles.leiras, { color: szinek.szoveg }]}>{leiras}</Text>\n      ) : null}\n\n      <Button\n        title={kedvenc ? 'Eltávolítás a kedvencekből' : 'Kedvencnek jelöl'}\n        onPress={onKedvencValtas}\n      />\n    </View>\n  );\n}\n\nconst styles = StyleSheet.create({\n  kartya: {\n    padding: 12,\n    marginBottom: 10,\n    borderWidth: 1,\n    borderRadius: 8,\n  },\n  cim: {\n    fontSize: 18,\n    fontWeight: 'bold',\n  },\n  hely: {\n    fontSize: 14,\n    marginTop: 2,\n  },\n  leiras: {\n    fontSize: 14,\n    marginTop: 6,\n    marginBottom: 6,\n  },\n});\n```\n\n---\n\n## components/TemaValtoGomb.js\n\n```js\nimport { useContext } from 'react';\nimport { Button } from 'react-native';\nimport { TemaContext } from '../context/TemaContext';\n\nexport default function TemaValtoGomb() {\n  const { tema, temaValtas } = useContext(TemaContext);\n\n  return (\n    <Button\n      title={tema === 'vilagos' ? '🌙 Sötét téma' : '☀️ Világos téma'}\n      onPress={temaValtas}\n    />\n  );\n}\n```\n\n---\n\n## App.js\n\n```js\nimport { useState, useMemo } from 'react';\nimport { StatusBar } from 'expo-status-bar';\nimport {\n  StyleSheet,\n  Text,\n  View,\n  TextInput,\n  Button,\n  ScrollView,\n} from 'react-native';\n\nimport Bejegyzes from './components/Bejegyzes';\nimport TemaValtoGomb from './components/TemaValtoGomb';\nimport useBejegyzesek from './hooks/useBejegyzesek';\nimport { TemaContext, temak } from './context/TemaContext';\n\nexport default function App() {\n  // 3. feladat: saját hook\n  const { bejegyzesek, betolt, hozzaad, kedvencValtas } = useBejegyzesek();\n\n  // 2. feladat: új bejegyzés mezői\n  const [ujCim, setUjCim] = useState('');\n  const [ujHely, setUjHely] = useState('');\n\n  // 4. feladat: keresés és szűrés\n  const [kereses, setKereses] = useState('');\n  const [szuro, setSzuro] = useState('osszes'); // 'osszes' | 'kedvencek' | 'nemKedvencek'\n\n  // 5. feladat: téma\n  const [tema, setTema] = useState('vilagos');\n\n  // Objektumot adunk a Provider value-jának, ezért useMemo-zzuk\n  const temaErtek = useMemo(\n    () => ({\n      tema,\n      temaValtas: () => setTema(t => (t === 'vilagos' ? 'sotet' : 'vilagos')),\n    }),\n    [tema]\n  );\n  const szinek = temak[tema];\n\n  // 2. feladat: renderelés közben számolva, nem külön állapotban\n  const osszesDb = bejegyzesek.length;\n  const kedvencDb = bejegyzesek.filter(b => b.kedvenc).length;\n\n  // 4. feladat: szűrt lista useMemo-val, minden függőséggel\n  const szurtBejegyzesek = useMemo(() => {\n    const kifejezes = kereses.trim().toLowerCase();\n\n    return bejegyzesek.filter(b => {\n      const keresesOk =\n        b.cim.toLowerCase().includes(kifejezes) ||\n        b.hely.toLowerCase().includes(kifejezes);\n\n      const szuroOk =\n        szuro === 'osszes' ||\n        (szuro === 'kedvencek' && b.kedvenc) ||\n        (szuro === 'nemKedvencek' && !b.kedvenc);\n\n      return keresesOk && szuroOk;\n    });\n  }, [bejegyzesek, kereses, szuro]);\n\n  const ujBejegyzesHozzaadasa = () => {\n    if (!ujCim.trim() || !ujHely.trim()) return;\n    hozzaad(ujCim.trim(), ujHely.trim());\n    setUjCim('');\n    setUjHely('');\n  };\n\n  const inputStilus = [\n    styles.input,\n    { color: szinek.szoveg, borderColor: szinek.keret, backgroundColor: szinek.kartya },\n  ];\n\n  return (\n    <TemaContext.Provider value={temaErtek}>\n      <View style={[styles.container, { backgroundColor: szinek.hatter }]}>\n        <StatusBar style={tema === 'vilagos' ? 'dark' : 'light'} />\n\n        <Text style={[styles.fejlec, { color: szinek.szoveg }]}>Útinapló</Text>\n        <TemaValtoGomb />\n\n        <Text style={[styles.statisztika, { color: szinek.szoveg }]}>\n          Összesen: {osszesDb} bejegyzés, ebből kedvenc: {kedvencDb}\n        </Text>\n\n        {/* Új bejegyzés */}\n        <TextInput\n          style={inputStilus}\n          placeholder=\"Új bejegyzés címe\"\n          placeholderTextColor={szinek.masodlagos}\n          value={ujCim}\n          onChangeText={setUjCim}\n        />\n        <TextInput\n          style={inputStilus}\n          placeholder=\"Helyszín\"\n          placeholderTextColor={szinek.masodlagos}\n          value={ujHely}\n          onChangeText={setUjHely}\n        />\n        <Button title=\"Hozzáadás\" onPress={ujBejegyzesHozzaadasa} />\n\n        {/* Keresés és szűrés */}\n        <TextInput\n          style={[inputStilus, { marginTop: 16 }]}\n          placeholder=\"Keresés cím vagy helyszín alapján...\"\n          placeholderTextColor={szinek.masodlagos}\n          value={kereses}\n          onChangeText={setKereses}\n        />\n        <View style={styles.szurok}>\n          <Button\n            title=\"Összes\"\n            color={szuro === 'osszes' ? '#2e7d32' : '#888'}\n            onPress={() => setSzuro('osszes')}\n          />\n          <Button\n            title=\"Kedvencek\"\n            color={szuro === 'kedvencek' ? '#2e7d32' : '#888'}\n            onPress={() => setSzuro('kedvencek')}\n          />\n          <Button\n            title=\"Nem kedvencek\"\n            color={szuro === 'nemKedvencek' ? '#2e7d32' : '#888'}\n            onPress={() => setSzuro('nemKedvencek')}\n          />\n        </View>\n\n        <Text style={[styles.talalatok, { color: szinek.masodlagos }]}>\n          Találatok: {szurtBejegyzesek.length} bejegyzés\n        </Text>\n\n        {/* Lista vagy betöltési üzenet */}\n        {betolt ? (\n          <Text style={[styles.uzenet, { color: szinek.szoveg }]}>\n            Bejegyzések betöltése...\n          </Text>\n        ) : (\n          <ScrollView style={styles.lista}>\n            {szurtBejegyzesek.map(b => (\n              <Bejegyzes\n                key={b.id}\n                cim={b.cim}\n                hely={b.hely}\n                leiras={b.leiras}\n                kedvenc={b.kedvenc}\n                onKedvencValtas={() => kedvencValtas(b.id)}\n              />\n            ))}\n          </ScrollView>\n        )}\n      </View>\n    </TemaContext.Provider>\n  );\n}\n\nconst styles = StyleSheet.create({\n  container: {\n    flex: 1,\n    paddingTop: 50,\n    paddingHorizontal: 16,\n  },\n  fejlec: {\n    fontSize: 26,\n    fontWeight: 'bold',\n    marginBottom: 8,\n  },\n  statisztika: {\n    fontSize: 16,\n    marginVertical: 10,\n  },\n  input: {\n    borderWidth: 1,\n    borderRadius: 6,\n    padding: 8,\n    marginBottom: 8,\n  },\n  szurok: {\n    flexDirection: 'row',\n    justifyContent: 'space-between',\n    marginVertical: 8,\n  },\n  talalatok: {\n    marginBottom: 8,\n  },\n  uzenet: {\n    fontSize: 16,\n    textAlign: 'center',\n    marginTop: 20,\n  },\n  lista: {\n    flex: 1,\n  },\n});\n```\n\n---\n\n## Hol teljesül az egyes feladatok követelménye\n\n1. **Bejegyzes komponens:** a props-ot destrukturálással olvassa ki (`{ cim, hely, leiras, ... }`). A `leiras` csak akkor jelenik meg, ha meg van adva. Az App a listát `map`-pel jeleníti meg, egyedi `key={b.id}` kulccsal.\n2. **Állapot és új bejegyzés:**\n   - Az új bejegyzés a beállító függvényes formájával kerül a lista végére: `setBejegyzesek(b => [...b, ujBejegyzes])`.\n   - A kedvencet a `map` + spread minta váltja át, így a régi tömb nem módosul.\n   - Az összes és a kedvenc bejegyzések száma renderelés közben számolódik, nem külön állapotban.\n3. **useBejegyzesek hook:**\n   - A listát `useState` tárolja, a mintalistát `useEffect` tölti be (`[]` függőséggel és takarítófüggvénnyel).\n   - A hook visszaadja a listát, a `betolt` állapotot, a `hozzaad` és a `kedvencValtas` függvényt.\n   - Betöltés közben üzenet jelenik meg.\n4. **Keresés és szűrés:**\n   - A keresés nem kis- és nagybetűérzékeny (`toLowerCase`).\n   - Három szűrő van, és a keresés a szűréssel együtt is működik.\n   - A szűrt listát `useMemo` számolja `[bejegyzesek, kereses, szuro]` függőségekkel. Nincs külön `useState`-ben, és az eredeti tömb nem módosul.\n   - A találatok száma megjelenik.\n5. **Téma Contexttel:**\n   - A Context a `createContext` segítségével készül a `context/TemaContext.js` fájlban.\n   - A téma az App-ban `useState`-ben van.\n   - A Provider az egész felületet körülveszi, a `value` objektum `useMemo`-zva van.\n   - A `TemaValtoGomb` és a `Bejegyzes` `useContext`-tel olvassa a témát, nincs `tema` prop.\n   - A témaváltás minden bejegyzés hátterét és szövegszínét megváltoztatja.
+# Útinapló – megoldás (1–5. feladat)
+
+A kód az 5. feladat utáni végállapotot mutatja, mert a feladatok egymásra épülnek. A kiinduló projekt `App.js` fájlját le kell cserélni, a többi fájl új.
+
+```text
+projekt/
+├── App.js                      (lecserélve)
+├── components/
+│   ├── Bejegyzes.js            (1., 2., 5. feladat)
+│   └── TemaValtoGomb.js        (5. feladat)
+├── hooks/
+│   └── useBejegyzesek.js       (3. feladat)
+└── context/
+    └── TemaContext.js          (5. feladat)
+```
+
+---
+
+## `context/TemaContext.js`
+
+```js
+import { createContext } from 'react';
+
+// A két téma színei
+export const temak = {
+  vilagos: {
+    hatter: '#f2f2f2',
+    kartya: '#ffffff',
+    szoveg: '#222222',
+    masodlagos: '#555555',
+    keret: '#cccccc',
+  },
+  sotet: {
+    hatter: '#121212',
+    kartya: '#1e1e1e',
+    szoveg: '#eeeeee',
+    masodlagos: '#aaaaaa',
+    keret: '#444444',
+  },
+};
+
+// Alapértelmezett érték: Provider nélkül ez érvényes
+export const TemaContext = createContext({
+  tema: 'vilagos',
+  temaValtas: () => {},
+});
+```
+
+---
+
+## `hooks/useBejegyzesek.js`
+
+```js
+import { useState, useEffect } from 'react';
+
+const MINTA_BEJEGYZESEK = [
+  {
+    id: '1',
+    cim: 'Hétvége a Balatonnál',
+    hely: 'Tihany',
+    leiras: 'Levendulamezők és csodás kilátás a tóra.',
+    kedvenc: true,
+  },
+  {
+    id: '2',
+    cim: 'Városnézés',
+    hely: 'Budapest',
+    kedvenc: false,
+  },
+  {
+    id: '3',
+    cim: 'Túra a hegyekben',
+    hely: 'Mátra',
+    leiras: 'Felmásztunk a Kékestetőre.',
+    kedvenc: false,
+  },
+];
+
+export default function useBejegyzesek() {
+  const [bejegyzesek, setBejegyzesek] = useState([]);
+  const [betolt, setBetolt] = useState(true);
+
+  // Kezdeti adatok betöltése (szimulált késleltetéssel, mintha egy API-ból jönne)
+  useEffect(() => {
+    const id = setTimeout(() => {
+      setBejegyzesek(MINTA_BEJEGYZESEK);
+      setBetolt(false);
+    }, 1000);
+
+    // takarítás: ha a komponens eltűnik betöltés előtt
+    return () => clearTimeout(id);
+  }, []);
+
+  // Új bejegyzés a lista végére – a régi tömböt nem módosítjuk
+  const hozzaad = (cim, hely, leiras) => {
+    const ujBejegyzes = {
+      id: Date.now().toString(),
+      cim,
+      hely,
+      leiras,
+      kedvenc: false,
+    };
+    setBejegyzesek(b => [...b, ujBejegyzes]);
+  };
+
+  // Kedvenc megjelölése / eltávolítása (átváltás)
+  const kedvencValtas = id => {
+    setBejegyzesek(b =>
+      b.map(bejegyzes =>
+        bejegyzes.id === id
+          ? { ...bejegyzes, kedvenc: !bejegyzes.kedvenc }
+          : bejegyzes
+      )
+    );
+  };
+
+  return { bejegyzesek, betolt, hozzaad, kedvencValtas };
+}
+```
+
+---
+
+## `components/Bejegyzes.js`
+
+```js
+import { useContext } from 'react';
+import { View, Text, Button, StyleSheet } from 'react-native';
+import { TemaContext, temak } from '../context/TemaContext';
+
+export default function Bejegyzes({ cim, hely, leiras, kedvenc, onKedvencValtas }) {
+  // A témát a Contextből olvassuk, nem propként kapjuk
+  const { tema } = useContext(TemaContext);
+  const szinek = temak[tema];
+
+  return (
+    <View
+      style={[
+        styles.kartya,
+        { backgroundColor: szinek.kartya, borderColor: szinek.keret },
+      ]}
+    >
+      <Text style={[styles.cim, { color: szinek.szoveg }]}>
+        {kedvenc ? '★ ' : ''}{cim}
+      </Text>
+      <Text style={[styles.hely, { color: szinek.masodlagos }]}>📍 {hely}</Text>
+
+      {/* A leírás csak akkor jelenik meg, ha meg van adva */}
+      {leiras ? (
+        <Text style={[styles.leiras, { color: szinek.szoveg }]}>{leiras}</Text>
+      ) : null}
+
+      <Button
+        title={kedvenc ? 'Eltávolítás a kedvencekből' : 'Kedvencnek jelöl'}
+        onPress={onKedvencValtas}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  kartya: {
+    padding: 12,
+    marginBottom: 10,
+    borderWidth: 1,
+    borderRadius: 8,
+  },
+  cim: {
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+  hely: {
+    fontSize: 14,
+    marginTop: 2,
+  },
+  leiras: {
+    fontSize: 14,
+    marginTop: 6,
+    marginBottom: 6,
+  },
+});
+```
+
+---
+
+## `components/TemaValtoGomb.js`
+
+```js
+import { useContext } from 'react';
+import { Button } from 'react-native';
+import { TemaContext } from '../context/TemaContext';
+
+export default function TemaValtoGomb() {
+  const { tema, temaValtas } = useContext(TemaContext);
+
+  return (
+    <Button
+      title={tema === 'vilagos' ? '🌙 Sötét téma' : '☀️ Világos téma'}
+      onPress={temaValtas}
+    />
+  );
+}
+```
+
+---
+
+## `App.js`
+
+```js
+import { useState, useMemo } from 'react';
+import { StatusBar } from 'expo-status-bar';
+import {
+  StyleSheet,
+  Text,
+  View,
+  TextInput,
+  Button,
+  ScrollView,
+} from 'react-native';
+
+import Bejegyzes from './components/Bejegyzes';
+import TemaValtoGomb from './components/TemaValtoGomb';
+import useBejegyzesek from './hooks/useBejegyzesek';
+import { TemaContext, temak } from './context/TemaContext';
+
+export default function App() {
+  // 3. feladat: saját hook
+  const { bejegyzesek, betolt, hozzaad, kedvencValtas } = useBejegyzesek();
+
+  // 2. feladat: új bejegyzés mezői
+  const [ujCim, setUjCim] = useState('');
+  const [ujHely, setUjHely] = useState('');
+
+  // 4. feladat: keresés és szűrés
+  const [kereses, setKereses] = useState('');
+  const [szuro, setSzuro] = useState('osszes'); // 'osszes' | 'kedvencek' | 'nemKedvencek'
+
+  // 5. feladat: téma
+  const [tema, setTema] = useState('vilagos');
+
+  // Objektumot adunk a Provider value-jának, ezért useMemo-zzuk
+  const temaErtek = useMemo(
+    () => ({
+      tema,
+      temaValtas: () => setTema(t => (t === 'vilagos' ? 'sotet' : 'vilagos')),
+    }),
+    [tema]
+  );
+  const szinek = temak[tema];
+
+  // 2. feladat: renderelés közben számolva, nem külön állapotban
+  const osszesDb = bejegyzesek.length;
+  const kedvencDb = bejegyzesek.filter(b => b.kedvenc).length;
+
+  // 4. feladat: szűrt lista useMemo-val, minden függőséggel
+  const szurtBejegyzesek = useMemo(() => {
+    const kifejezes = kereses.trim().toLowerCase();
+
+    return bejegyzesek.filter(b => {
+      const keresesOk =
+        b.cim.toLowerCase().includes(kifejezes) ||
+        b.hely.toLowerCase().includes(kifejezes);
+
+      const szuroOk =
+        szuro === 'osszes' ||
+        (szuro === 'kedvencek' && b.kedvenc) ||
+        (szuro === 'nemKedvencek' && !b.kedvenc);
+
+      return keresesOk && szuroOk;
+    });
+  }, [bejegyzesek, kereses, szuro]);
+
+  const ujBejegyzesHozzaadasa = () => {
+    if (!ujCim.trim() || !ujHely.trim()) return;
+    hozzaad(ujCim.trim(), ujHely.trim());
+    setUjCim('');
+    setUjHely('');
+  };
+
+  const inputStilus = [
+    styles.input,
+    { color: szinek.szoveg, borderColor: szinek.keret, backgroundColor: szinek.kartya },
+  ];
+
+  return (
+    <TemaContext.Provider value={temaErtek}>
+      <View style={[styles.container, { backgroundColor: szinek.hatter }]}>
+        <StatusBar style={tema === 'vilagos' ? 'dark' : 'light'} />
+
+        <Text style={[styles.fejlec, { color: szinek.szoveg }]}>Útinapló</Text>
+        <TemaValtoGomb />
+
+        <Text style={[styles.statisztika, { color: szinek.szoveg }]}>
+          Összesen: {osszesDb} bejegyzés, ebből kedvenc: {kedvencDb}
+        </Text>
+
+        {/* Új bejegyzés */}
+        <TextInput
+          style={inputStilus}
+          placeholder="Új bejegyzés címe"
+          placeholderTextColor={szinek.masodlagos}
+          value={ujCim}
+          onChangeText={setUjCim}
+        />
+        <TextInput
+          style={inputStilus}
+          placeholder="Helyszín"
+          placeholderTextColor={szinek.masodlagos}
+          value={ujHely}
+          onChangeText={setUjHely}
+        />
+        <Button title="Hozzáadás" onPress={ujBejegyzesHozzaadasa} />
+
+        {/* Keresés és szűrés */}
+        <TextInput
+          style={[inputStilus, { marginTop: 16 }]}
+          placeholder="Keresés cím vagy helyszín alapján..."
+          placeholderTextColor={szinek.masodlagos}
+          value={kereses}
+          onChangeText={setKereses}
+        />
+        <View style={styles.szurok}>
+          <Button
+            title="Összes"
+            color={szuro === 'osszes' ? '#2e7d32' : '#888'}
+            onPress={() => setSzuro('osszes')}
+          />
+          <Button
+            title="Kedvencek"
+            color={szuro === 'kedvencek' ? '#2e7d32' : '#888'}
+            onPress={() => setSzuro('kedvencek')}
+          />
+          <Button
+            title="Nem kedvencek"
+            color={szuro === 'nemKedvencek' ? '#2e7d32' : '#888'}
+            onPress={() => setSzuro('nemKedvencek')}
+          />
+        </View>
+
+        <Text style={[styles.talalatok, { color: szinek.masodlagos }]}>
+          Találatok: {szurtBejegyzesek.length} bejegyzés
+        </Text>
+
+        {/* Lista vagy betöltési üzenet */}
+        {betolt ? (
+          <Text style={[styles.uzenet, { color: szinek.szoveg }]}>
+            Bejegyzések betöltése...
+          </Text>
+        ) : (
+          <ScrollView style={styles.lista}>
+            {szurtBejegyzesek.map(b => (
+              <Bejegyzes
+                key={b.id}
+                cim={b.cim}
+                hely={b.hely}
+                leiras={b.leiras}
+                kedvenc={b.kedvenc}
+                onKedvencValtas={() => kedvencValtas(b.id)}
+              />
+            ))}
+          </ScrollView>
+        )}
+      </View>
+    </TemaContext.Provider>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    paddingTop: 50,
+    paddingHorizontal: 16,
+  },
+  fejlec: {
+    fontSize: 26,
+    fontWeight: 'bold',
+    marginBottom: 8,
+  },
+  statisztika: {
+    fontSize: 16,
+    marginVertical: 10,
+  },
+  input: {
+    borderWidth: 1,
+    borderRadius: 6,
+    padding: 8,
+    marginBottom: 8,
+  },
+  szurok: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginVertical: 8,
+  },
+  talalatok: {
+    marginBottom: 8,
+  },
+  uzenet: {
+    fontSize: 16,
+    textAlign: 'center',
+    marginTop: 20,
+  },
+  lista: {
+    flex: 1,
+  },
+});
+```
+
+---
+
+## Hol teljesül az egyes feladatok követelménye
+
+1. **Bejegyzes komponens:**
+   - A props-ot destrukturálással olvassa ki (`{ cim, hely, leiras, ... }`).
+   - A `leiras` csak akkor jelenik meg, ha meg van adva.
+   - Az `App` a listát `map`-pel jeleníti meg, egyedi `key={b.id}` kulccsal.
+
+2. **Állapot és új bejegyzés:**
+   - Az új bejegyzés a beállító függvényes formájával kerül a lista végére: `setBejegyzesek(b => [...b, ujBejegyzes])`.
+   - A kedvencet a `map` + spread minta váltja át, így a régi tömb nem módosul.
+   - Az összes és a kedvenc bejegyzések száma renderelés közben számolódik, nem külön állapotban.
+
+3. **useBejegyzesek hook:**
+   - A listát `useState` tárolja, a mintalistát `useEffect` tölti be (`[]` függőséggel és takarítófüggvénnyel).
+   - A hook visszaadja a listát, a `betolt` állapotot, a `hozzaad` és a `kedvencValtas` függvényt.
+   - Betöltés közben üzenet jelenik meg.
+
+4. **Keresés és szűrés:**
+   - A keresés nem kis- és nagybetűérzékeny (`toLowerCase`).
+   - Három szűrő van, és a keresés a szűréssel együtt is működik.
+   - A szűrt listát `useMemo` számolja `[bejegyzesek, kereses, szuro]` függőségekkel. Nincs külön `useState`-ben, és az eredeti tömb nem módosul.
+   - A találatok száma megjelenik.
+
+5. **Téma Contexttel:**
+   - A Context a `createContext` segítségével készül a `context/TemaContext.js` fájlban.
+   - A téma az `App`-ban `useState`-ben van.
+   - A Provider az egész felületet körülveszi, a `value` objektum `useMemo`-zva van.
+   - A `TemaValtoGomb` és a `Bejegyzes` `useContext`-tel olvassa a témát, nincs `tema` prop.
+   - A témaváltás minden bejegyzés hátterét és szövegszínét megváltoztatja.

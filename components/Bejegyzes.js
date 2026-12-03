@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable, StyleSheet, Button } from 'react-native';
 import { TemaContext, temak } from '../context/TemaContext';
 
 export default function Bejegyzes({ cim, hely, leiras, kedvenc, onKedvencValtas }) {
@@ -18,12 +18,10 @@ export default function Bejegyzes({ cim, hely, leiras, kedvenc, onKedvencValtas 
       {/* 2. feladat: cím és kedvenc-gomb egy sorban */}
       <View style={styles.fejlecSor}>
         <Text style={[styles.cim, { color: szinek.szoveg }]}>{cim}</Text>
-        <Pressable
+        <Button
           title={kedvenc ? '★ Kedvenc' : '☆ Jelöl'}
-          onPress={onKedvencValtas}
-        >
-          <Text>Kedvenc</Text>
-        </Pressable>
+          onPress={onKedvencValtas}/>
+       
       </View>
 
       {/* 1. feladat: beágyazott Text, örökli a külső stílust (szín, méret) */}

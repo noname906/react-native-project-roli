@@ -1,5 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View, TextInput, Button, Pressable } from 'react-native';
+import { StyleSheet, Text, View, TextInput, Button, Pressable, ScrollView } from 'react-native';
 import Bejegyzes from './Bejegyzes';
 import { useState } from 'react';
 import useBejegyzesek from './hooks/useBejegyzesek';
@@ -14,6 +14,7 @@ export default function App() {
   };
 
   return (
+    <ScrollView>
     <View style={styles.container}>
       <Text style={styles.fejlec}>Útinapló</Text>
 
@@ -38,6 +39,7 @@ export default function App() {
 
       <StatusBar style="auto" />
     </View>
+    </ScrollView>
   );
 }
 

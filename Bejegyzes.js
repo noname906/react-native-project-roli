@@ -1,20 +1,40 @@
+import { useState } from 'react';
 import { Text, View, Pressable, StyleSheet } from 'react-native';
 
 export default function Bejegyzes({ id, cim, hely, leiras, kedvelt, kedvenc, kedveles }) {
-  return (
-    <View style={[styles.kartya, kedvenc && styles.kedvenc]}>
-      <Text style={styles.cim}>{cim}</Text>
+  const [feketeHatter, setFeketeHatter] = useState(false);
 
-      <Text style={styles.hely}>
+  return (
+    <View
+      style={[
+        styles.kartya,
+        kedvenc && styles.kedvenc,
+        feketeHatter && styles.fekete,
+      ]}
+    >
+      <Text style={[styles.cim, feketeHatter && styles.vilagosSzoveg]}>{cim}</Text>
+
+      <Text style={[styles.hely, feketeHatter && styles.vilagosSzoveg]}>
         Helyszín: <Text style={styles.helyNev}>{hely}</Text>
       </Text>
 
-      <Text style={styles.leiras} numberOfLines={2}>
+      <Text
+        style={[styles.leiras, feketeHatter && styles.vilagosSzoveg]}
+        numberOfLines={2}
+      >
         {leiras}
       </Text>
 
-      <Pressable style={styles.gomb} onPress={() => kedveles(id)}>
-        <Text style={styles.gombSzoveg}>{kedvelt ? '♥ Kedvelt' : '♡ Nincs kedvelve'}</Text>
+      <Pressable
+        onPress={() => {
+          kedveles(id);
+          setFeketeHatter(!feketeHatter);
+        }}
+        style={({ pressed }) => [styles.gomb, pressed && styles.gombNyomva]}
+      >
+        <Text style={styles.gombSzoveg}>
+          {kedvelt ? '♥ Kedvelt' : '♡ Nincs kedvelve'}
+        </Text>
       </Pressable>
     </View>
   );
@@ -35,6 +55,10 @@ const styles = StyleSheet.create({
     borderLeftColor: '#f5c518',
     backgroundColor: '#fffbea',
   },
+  fekete: {
+    backgroundColor: '#000',
+    borderColor: '#000',
+  },
   cim: {
     fontSize: 20,
     fontWeight: 'bold',
@@ -52,6 +76,9 @@ const styles = StyleSheet.create({
     color: '#333',
     marginTop: 8,
   },
+  vilagosSzoveg: {
+    color: '#fff',
+  },
   gomb: {
     backgroundColor: '#3f21bb',
     borderRadius: 10,
@@ -59,6 +86,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     alignSelf: 'flex-start',
     marginTop: 10,
+  },
+  gombNyomva: {
+    backgroundColor: '#2a1580',
   },
   gombSzoveg: {
     color: '#fff',

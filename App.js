@@ -106,7 +106,7 @@ export default function App() {
           </View>
         </View>
 
-        {/* 3. feladat: keret, padding, lekerekítés, placeholder + feltételes piros keret */}
+        {/* 3. feladat: keret, padding, lekerekítés, placeholder */}
         <TextInput
           style={[inputStilus, cimHiba && styles.inputHiba]}
           placeholder="Új bejegyzés címe"
@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   inputHiba: {
-    borderColor: '#d32f2f', // piros keret, felülírja a téma keretszínét
+    borderColor: '#d32f2f', // hiba megjelenitése
     borderWidth: 2,
   },
   hibaSzoveg: {

@@ -5,7 +5,7 @@ import {
   Text,
   View,
   TextInput,
-  Button,
+  Pressable,
   ScrollView,
 } from 'react-native';
 
@@ -105,7 +105,7 @@ export default function App() {
           value={ujHely}
           onChangeText={setUjHely}
         />
-        <Button title="Hozzáadás" onPress={ujBejegyzesHozzaadasa} />
+        <Pressable title="Hozzáadás" onPress={ujBejegyzesHozzaadasa} />
 
         {/* 2. feladat: keresősor – a TextInput kitölti a helyet, a gomb fix széles */}
         <View style={styles.keresoSor}>
@@ -117,22 +117,22 @@ export default function App() {
             onChangeText={setKereses}
           />
           <View style={styles.keresoGomb}>
-            <Button title="Törlés" onPress={() => setKereses('')} />
+            <Pressable title="Törlés" onPress={() => setKereses('')} />
           </View>
         </View>
 
         <View style={styles.szurok}>
-          <Button
+          <Pressable
             title="Összes"
             color={szuro === 'osszes' ? '#2e7d32' : '#888'}
             onPress={() => setSzuro('osszes')}
           />
-          <Button
+          <Pressable
             title="Kedvencek"
             color={szuro === 'kedvencek' ? '#2e7d32' : '#888'}
             onPress={() => setSzuro('kedvencek')}
           />
-          <Button
+          <Pressable
             title="Nem kedvencek"
             color={szuro === 'nemKedvencek' ? '#2e7d32' : '#888'}
             onPress={() => setSzuro('nemKedvencek')}

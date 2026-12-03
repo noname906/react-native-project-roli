@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { useState } from 'react';
 import { Text, View, Pressable, StyleSheet } from 'react-native';
 
@@ -36,6 +37,19 @@ export default function Bejegyzes({ id, cim, hely, leiras, kedvelt, kedvenc, ked
           {kedvelt ? '♥ Kedvelt' : '♡ Nincs kedvelve'}
         </Text>
       </Pressable>
+=======
+import {Button, StyleSheet, Text, View, Pressable} from 'react-native';
+
+export default function Bejegyzes({ id, cim, hely, kedvelt, kedveles }) {
+  return (
+    <View style={styles.kartya}>
+      <Text style={styles.cim}>{cim}</Text>
+      <Text style={styles.hely}>{hely}</Text>
+      <Pressable style={styles.hatter}
+        onPress={() => kedveles(id)}
+        //title={kedvelt ? 'kedvelt' : 'nincs kedvelve'}
+        ><Text></Text></ Pressable>
+>>>>>>> refs/remotes/origin/main
     </View>
   );
 }
@@ -44,12 +58,11 @@ const styles = StyleSheet.create({
   kartya: {
     backgroundColor: '#f2f2f2',
     borderRadius: 20,
-    borderWidth: 1,
-    borderColor: '#ddd',
     padding: 12,
-    margin: 10,
+    marginBottom: 10,
     width: '100%',
   },
+<<<<<<< HEAD
   kedvenc: {
     borderLeftWidth: 6,
     borderLeftColor: '#f5c518',
@@ -59,18 +72,22 @@ const styles = StyleSheet.create({
     backgroundColor: '#000',
     borderColor: '#000',
   },
+=======
+>>>>>>> refs/remotes/origin/main
   cim: {
     fontSize: 20,
     fontWeight: 'bold',
+    marginBottom: 4,
   },
   hely: {
     fontSize: 14,
-    color: '#777',
+    color: '#555',
     marginTop: 2,
   },
-  helyNev: {
-    fontWeight: '600', // a színt és a méretet a külső Text-ből örökli
+  kedvelt: {
+    width: 20,
   },
+<<<<<<< HEAD
   leiras: {
     fontSize: 14,
     color: '#333',
@@ -93,4 +110,10 @@ const styles = StyleSheet.create({
   gombSzoveg: {
     color: '#fff',
   },
+=======
+  hatter: {
+    backgroundColor: '#3f21bb',
+    borderColor: '#e61b1b'
+  }
+>>>>>>> refs/remotes/origin/main
 });

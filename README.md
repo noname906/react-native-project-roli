@@ -1,1 +1,1 @@
-Tóth Roland(repo birtokos) - Karanyicz Kristóf (kolléga) 
+Tóth Roland(repo birtokos) - Karanyicz Kristóf (kolléga)

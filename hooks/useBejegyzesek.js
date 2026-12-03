@@ -1,49 +1,61 @@
 import { useState, useEffect } from 'react';
 
-const kezdetiBejegyzesek = [
-  { id: 1, cim: 'Séta a Halászbástyán', hely: 'Budapest', kedvelt: false },
-  { id: 2, cim: 'Kávézás a Váci utcában', hely: 'Budapest', kedvelt: false },
-  { id: 3, cim: 'Kirándulás a Mecsekben', hely: 'Pécs', kedvelt: true },
+const MINTA_BEJEGYZESEK = [
+  {
+    id: '1',
+    cim: 'Hétvége a Balatonnál',
+    hely: 'Tihany',
+    leiras: 'Levendulamezők és csodás kilátás a tóra.',
+    kedvenc: true,
+  },
+  {
+    id: '2',
+    cim: 'Városnézés',
+    hely: 'Budapest',
+    kedvenc: false,
+  },
+  {
+    id: '3',
+    cim: 'Túra a hegyekben',
+    hely: 'Mátra',
+    leiras: 'Felmásztunk a Kékestetőre.',
+    kedvenc: false,
+  },
 ];
 
 export default function useBejegyzesek() {
   const [bejegyzesek, setBejegyzesek] = useState([]);
   const [betolt, setBetolt] = useState(true);
 
+  // Kezdeti adatok betöltése (szimulált késleltetéssel, mintha egy API-ból jönne)
   useEffect(() => {
-    const idozito = setTimeout(() => {
-      setBejegyzesek(kezdetiBejegyzesek);
+    const id = setTimeout(() => {
+      setBejegyzesek(MINTA_BEJEGYZESEK);
       setBetolt(false);
-    }, 300);
+    }, 1000);
 
-    return () => clearTimeout(idozito);
+    // takarítás: ha a komponens eltűnik betöltés előtt
+    return () => clearTimeout(id);
   }, []);
 
-  const bejegyzesHozzaadasa = (cim, hely) => {
-    setBejegyzesek((elozoBejegyzesek) => [
-      ...elozoBejegyzesek,
-      {
-        id: elozoBejegyzesek.at(-1).id + 1,
-        cim,
-        hely,
-        kedvelt: false,
-      },
-    ]);
+  // Új bejegyzés a lista végére – a régi tömböt nem módosítjuk
+  const hozzaad = (cim, hely, leiras) => {
+    const ujBejegyzes = {
+      id: Date.now().toString(),
+      cim,
+      hely,
+      leiras,
+      kedvenc: false,
+    };
+    setBejegyzesek((b) => [...b, ujBejegyzes]);
   };
 
-  const kedveles = (id) => {
-    setBejegyzesek((prevBejegyzesek) =>
-      prevBejegyzesek.map((mapitem) => (mapitem.id === id ? { ...mapitem, kedvelt: !mapitem.kedvelt } : mapitem)),
+  // Kedvenc megjelölése / eltávolítása (átváltás)
+  const kedvencValtas = (id) => {
+    setBejegyzesek((b) =>
+      b.map((bejegyzes) => (bejegyzes.id === id ? { ...bejegyzes, kedvenc: !bejegyzes.kedvenc } : bejegyzes)),
     );
   };
 
-  return {
-    bejegyzesek,
-    betolt,
-    bejegyzesHozzaadasa,
-    kedveles,
-  };
+  return { bejegyzesek, betolt, hozzaad, kedvencValtas };
 }
-const styles = StyleSheet.create({
-
-});

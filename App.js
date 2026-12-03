@@ -20,6 +20,9 @@ export default function App() {
   const [ujCim, setUjCim] = useState('');
   const [ujHely, setUjHely] = useState('');
 
+  // 3. feladat: megpróbálta-e már a felhasználó elküldeni az űrlapot
+  const [probalt, setProbalt] = useState(false);
+
   const [kereses, setKereses] = useState('');
   const [szuro, setSzuro] = useState('osszes');
 
@@ -36,6 +39,10 @@ export default function App() {
 
   const osszesDb = bejegyzesek.length;
   const kedvencDb = bejegyzesek.filter(b => b.kedvenc).length;
+
+  // 3. feladat: a hibát renderelés közben számoljuk, nem külön állapotban
+  const cimHiba = probalt && !ujCim.trim();
+  const helyHiba = probalt && !ujHely.trim();
 
   const szurtBejegyzesek = useMemo(() => {
     const kifejezes = kereses.trim().toLowerCase();
@@ -55,10 +62,15 @@ export default function App() {
   }, [bejegyzesek, kereses, szuro]);
 
   const ujBejegyzesHozzaadasa = () => {
-    if (!ujCim.trim() || !ujHely.trim()) return;
+    // Üres mezőnél nem adjuk hozzá, csak bekapcsoljuk a hibajelzést
+    if (!ujCim.trim() || !ujHely.trim()) {
+      setProbalt(true);
+      return;
+    }
     hozzaad(ujCim.trim(), ujHely.trim());
     setUjCim('');
     setUjHely('');
+    setProbalt(false);
   };
 
   const inputStilus = [
@@ -66,19 +78,23 @@ export default function App() {
     { color: szinek.szoveg, borderColor: szinek.keret, backgroundColor: szinek.kartya },
   ];
 
-  // A statisztika dobozainak témafüggő színei
   const dobozSzin = { backgroundColor: szinek.kartya, borderColor: szinek.keret };
+
+  // A három szűrőgomb adatai, hogy ne kelljen háromszor ugyanazt leírni
+  const szurok = [
+    { kulcs: 'osszes', felirat: 'Összes' },
+    { kulcs: 'kedvencek', felirat: 'Kedvencek' },
+    { kulcs: 'nemKedvencek', felirat: 'Nem kedvencek' },
+  ];
 
   return (
     <TemaContext.Provider value={temaErtek}>
-      {/* 2. feladat: a gyökérnézet flex: 1 (styles.container) */}
       <View style={[styles.container, { backgroundColor: szinek.hatter }]}>
         <StatusBar style={tema === 'vilagos' ? 'dark' : 'light'} />
 
         <Text style={[styles.fejlec, { color: szinek.szoveg }]}>Útinapló</Text>
         <TemaValtoGomb />
 
-        {/* 2. feladat: két egyenlő szélességű statisztika-doboz egymás mellett */}
         <View style={styles.statSor}>
           <View style={[styles.statDoboz, dobozSzin]}>
             <Text style={[styles.statSzam, { color: szinek.szoveg }]}>{osszesDb}</Text>
@@ -90,24 +106,33 @@ export default function App() {
           </View>
         </View>
 
-        {/* Új bejegyzés */}
+        {/* 3. feladat: keret, padding, lekerekítés, placeholder */}
         <TextInput
-          style={inputStilus}
+          style={[inputStilus, cimHiba && styles.inputHiba]}
           placeholder="Új bejegyzés címe"
           placeholderTextColor={szinek.masodlagos}
           value={ujCim}
           onChangeText={setUjCim}
         />
+        {cimHiba && <Text style={styles.hibaSzoveg}>A cím megadása kötelező.</Text>}
+
         <TextInput
-          style={inputStilus}
+          style={[inputStilus, helyHiba && styles.inputHiba]}
           placeholder="Helyszín"
           placeholderTextColor={szinek.masodlagos}
           value={ujHely}
           onChangeText={setUjHely}
         />
-        <Pressable title="Hozzáadás" onPress={ujBejegyzesHozzaadasa} />
+        {helyHiba && <Text style={styles.hibaSzoveg}>A helyszín megadása kötelező.</Text>}
 
-        {/* 2. feladat: keresősor – a TextInput kitölti a helyet, a gomb fix széles */}
+        <Pressable
+          onPress={ujBejegyzesHozzaadasa}
+          style={({ pressed }) => [styles.gomb, pressed && styles.lenyomva]}
+        >
+          <Text style={styles.gombSzoveg}>Hozzáadás</Text>
+        </Pressable>
+
+        {/* Keresősor: a Pressable már közvetlenül kaphat szélességet */}
         <View style={styles.keresoSor}>
           <TextInput
             style={[inputStilus, styles.keresoInput]}
@@ -116,27 +141,33 @@ export default function App() {
             value={kereses}
             onChangeText={setKereses}
           />
-          <View style={styles.keresoGomb}>
-            <Pressable title="Törlés" onPress={() => setKereses('')} />
-          </View>
+          <Pressable
+            onPress={() => setKereses('')}
+            style={({ pressed }) => [
+              styles.gomb,
+              styles.keresoGomb,
+              pressed && styles.lenyomva,
+            ]}
+          >
+            <Text style={styles.gombSzoveg}>Törlés</Text>
+          </Pressable>
         </View>
 
         <View style={styles.szurok}>
-          <Pressable
-            title="Összes"
-            color={szuro === 'osszes' ? '#2e7d32' : '#888'}
-            onPress={() => setSzuro('osszes')}
-          />
-          <Pressable
-            title="Kedvencek"
-            color={szuro === 'kedvencek' ? '#2e7d32' : '#888'}
-            onPress={() => setSzuro('kedvencek')}
-          />
-          <Pressable
-            title="Nem kedvencek"
-            color={szuro === 'nemKedvencek' ? '#2e7d32' : '#888'}
-            onPress={() => setSzuro('nemKedvencek')}
-          />
+          {szurok.map(sz => (
+            <Pressable
+              key={sz.kulcs}
+              onPress={() => setSzuro(sz.kulcs)}
+              style={({ pressed }) => [
+                styles.gomb,
+                styles.szuroGomb,
+                szuro === sz.kulcs ? styles.szuroAktiv : styles.szuroInaktiv,
+                pressed && styles.lenyomva,
+              ]}
+            >
+              <Text style={styles.gombSzoveg}>{sz.felirat}</Text>
+            </Pressable>
+          ))}
         </View>
 
         <Text style={[styles.talalatok, { color: szinek.masodlagos }]}>
@@ -183,7 +214,7 @@ const styles = StyleSheet.create({
     marginVertical: 10,
   },
   statDoboz: {
-    flex: 1, // a két doboz egyenlő szélességű
+    flex: 1,
     padding: 10,
     borderWidth: 1,
     borderRadius: 8,
@@ -199,8 +230,33 @@ const styles = StyleSheet.create({
   input: {
     borderWidth: 1,
     borderRadius: 6,
-    padding: 8,
+    padding: 10,
     marginBottom: 8,
+  },
+  inputHiba: {
+    borderColor: '#d32f2f', // hiba megjelenitése
+    borderWidth: 2,
+  },
+  hibaSzoveg: {
+    color: '#d32f2f',
+    fontSize: 12,
+    marginTop: -4,
+    marginBottom: 8,
+  },
+  gomb: {
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: 6,
+    backgroundColor: '#1e88e5',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  gombSzoveg: {
+    color: '#ffffff',
+    fontWeight: 'bold',
+  },
+  lenyomva: {
+    opacity: 0.6, // lenyomva halványabb
   },
   keresoSor: {
     flexDirection: 'row',
@@ -209,16 +265,26 @@ const styles = StyleSheet.create({
     marginTop: 16,
   },
   keresoInput: {
-    flex: 1, // kitölti a maradék helyet
+    flex: 1,
     marginBottom: 0,
   },
   keresoGomb: {
-    width: 90, // rögzített szélesség
+    width: 90,
   },
   szurok: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    gap: 8,
     marginVertical: 8,
+  },
+  szuroGomb: {
+    flex: 1,
+    paddingHorizontal: 6,
+  },
+  szuroAktiv: {
+    backgroundColor: '#2e7d32',
+  },
+  szuroInaktiv: {
+    backgroundColor: '#888888',
   },
   talalatok: {
     marginBottom: 8,

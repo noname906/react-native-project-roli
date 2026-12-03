@@ -21,7 +21,9 @@ export default function Bejegyzes({ cim, hely, leiras, kedvenc, onKedvencValtas 
         <Pressable
           title={kedvenc ? '★ Kedvenc' : '☆ Jelöl'}
           onPress={onKedvencValtas}
-        />
+        >
+          <Text>Kedvenc</Text>
+        </Pressable>
       </View>
 
       {/* 1. feladat: beágyazott Text, örökli a külső stílust (szín, méret) */}

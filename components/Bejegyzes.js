@@ -7,7 +7,6 @@ export default function Bejegyzes({ cim, hely, leiras, kedvenc, onKedvencValtas 
   const szinek = temak[tema];
 
   return (
-    // 1. feladat: stílus-tömb, kedvencnél kiemelő stílus
     <View
       style={[
         styles.kartya,
@@ -15,21 +14,28 @@ export default function Bejegyzes({ cim, hely, leiras, kedvenc, onKedvencValtas 
         kedvenc && styles.kedvenc,
       ]}
     >
-      {/* 2. feladat: cím és kedvenc-gomb egy sorban */}
       <View style={styles.fejlecSor}>
         <Text style={[styles.cim, { color: szinek.szoveg }]}>{cim}</Text>
+
+        {/* 3. feladat: Pressable, a style függvény a pressed állapot alapján ad vissza tömböt */}
         <Pressable
-          title={kedvenc ? '★ Kedvenc' : '☆ Jelöl'}
           onPress={onKedvencValtas}
-        />
+          style={({ pressed }) => [
+            styles.gomb,
+            kedvenc && styles.gombKedvenc,
+            pressed && styles.lenyomva,
+          ]}
+        >
+          <Text style={styles.gombSzoveg}>
+            {kedvenc ? '★ Kedvenc' : '☆ Jelöl'}
+          </Text>
+        </Pressable>
       </View>
 
-      {/* 1. feladat: beágyazott Text, örökli a külső stílust (szín, méret) */}
       <Text style={[styles.hely, { color: szinek.masodlagos }]}>
         Helyszín: <Text style={styles.helyNev}>{hely}</Text>
       </Text>
 
-      {/* 1. feladat: legfeljebb két sor */}
       {leiras ? (
         <Text
           style={[styles.leiras, { color: szinek.szoveg }]}
@@ -42,7 +48,6 @@ export default function Bejegyzes({ cim, hely, leiras, kedvenc, onKedvencValtas 
   );
 }
 
-// 1. feladat: a stílusok a fájl végén, StyleSheet.create-tel
 const styles = StyleSheet.create({
   kartya: {
     padding: 12,
@@ -52,7 +57,7 @@ const styles = StyleSheet.create({
   },
   kedvenc: {
     borderLeftWidth: 6,
-    borderLeftColor: '#f5c518', // sárga bal oldali keret
+    borderLeftColor: '#f5c518',
   },
   fejlecSor: {
     flexDirection: 'row',
@@ -60,7 +65,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   cim: {
-    flex: 1, // a hosszú cím nem tolja ki a gombot
+    flex: 1,
     fontSize: 20,
     fontWeight: 'bold',
     marginRight: 8,
@@ -70,10 +75,26 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   helyNev: {
-    fontWeight: '600', // a színt és a méretet a külső Text-től örökli
+    fontWeight: '600',
   },
   leiras: {
     fontSize: 14,
     marginTop: 6,
+  },
+  gomb: {
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderRadius: 6,
+    backgroundColor: '#1e88e5',
+  },
+  gombKedvenc: {
+    backgroundColor: '#f5a623',
+  },
+  gombSzoveg: {
+    color: '#ffffff',
+    fontWeight: 'bold',
+  },
+  lenyomva: {
+    opacity: 0.6,
   },
 });

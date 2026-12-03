@@ -1,6 +1,13 @@
 import { useState, useMemo } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View, TextInput, Button, ScrollView } from 'react-native';
+import {
+  StyleSheet,
+  Text,
+  View,
+  TextInput,
+  Button,
+  ScrollView,
+} from 'react-native';
 
 import Bejegyzes from './components/Bejegyzes';
 import TemaValtoGomb from './components/TemaValtoGomb';
@@ -8,43 +15,40 @@ import useBejegyzesek from './hooks/useBejegyzesek';
 import { TemaContext, temak } from './context/TemaContext';
 
 export default function App() {
-  // 3. feladat: saját hook
   const { bejegyzesek, betolt, hozzaad, kedvencValtas } = useBejegyzesek();
 
-  // 2. feladat: új bejegyzés mezői
   const [ujCim, setUjCim] = useState('');
   const [ujHely, setUjHely] = useState('');
 
-  // 4. feladat: keresés és szűrés
   const [kereses, setKereses] = useState('');
-  const [szuro, setSzuro] = useState('osszes'); // 'osszes' | 'kedvencek' | 'nemKedvencek'
+  const [szuro, setSzuro] = useState('osszes');
 
-  // 5. feladat: téma
   const [tema, setTema] = useState('vilagos');
 
-  // Objektumot adunk a Provider value-jának, ezért useMemo-zzuk
   const temaErtek = useMemo(
     () => ({
       tema,
-      temaValtas: () => setTema((t) => (t === 'vilagos' ? 'sotet' : 'vilagos')),
+      temaValtas: () => setTema(t => (t === 'vilagos' ? 'sotet' : 'vilagos')),
     }),
-    [tema],
+    [tema]
   );
   const szinek = temak[tema];
 
-  // 2. feladat: renderelés közben számolva, nem külön állapotban
   const osszesDb = bejegyzesek.length;
-  const kedvencDb = bejegyzesek.filter((b) => b.kedvenc).length;
+  const kedvencDb = bejegyzesek.filter(b => b.kedvenc).length;
 
-  // 4. feladat: szűrt lista useMemo-val, minden függőséggel
   const szurtBejegyzesek = useMemo(() => {
     const kifejezes = kereses.trim().toLowerCase();
 
-    return bejegyzesek.filter((b) => {
-      const keresesOk = b.cim.toLowerCase().includes(kifejezes) || b.hely.toLowerCase().includes(kifejezes);
+    return bejegyzesek.filter(b => {
+      const keresesOk =
+        b.cim.toLowerCase().includes(kifejezes) ||
+        b.hely.toLowerCase().includes(kifejezes);
 
       const szuroOk =
-        szuro === 'osszes' || (szuro === 'kedvencek' && b.kedvenc) || (szuro === 'nemKedvencek' && !b.kedvenc);
+        szuro === 'osszes' ||
+        (szuro === 'kedvencek' && b.kedvenc) ||
+        (szuro === 'nemKedvencek' && !b.kedvenc);
 
       return keresesOk && szuroOk;
     });
@@ -62,17 +66,29 @@ export default function App() {
     { color: szinek.szoveg, borderColor: szinek.keret, backgroundColor: szinek.kartya },
   ];
 
+  // A statisztika dobozainak témafüggő színei
+  const dobozSzin = { backgroundColor: szinek.kartya, borderColor: szinek.keret };
+
   return (
     <TemaContext.Provider value={temaErtek}>
+      {/* 2. feladat: a gyökérnézet flex: 1 (styles.container) */}
       <View style={[styles.container, { backgroundColor: szinek.hatter }]}>
         <StatusBar style={tema === 'vilagos' ? 'dark' : 'light'} />
 
         <Text style={[styles.fejlec, { color: szinek.szoveg }]}>Útinapló</Text>
         <TemaValtoGomb />
 
-        <Text style={[styles.statisztika, { color: szinek.szoveg }]}>
-          Összesen: {osszesDb} bejegyzés, ebből kedvenc: {kedvencDb}
-        </Text>
+        {/* 2. feladat: két egyenlő szélességű statisztika-doboz egymás mellett */}
+        <View style={styles.statSor}>
+          <View style={[styles.statDoboz, dobozSzin]}>
+            <Text style={[styles.statSzam, { color: szinek.szoveg }]}>{osszesDb}</Text>
+            <Text style={[styles.statFelirat, { color: szinek.masodlagos }]}>Összes</Text>
+          </View>
+          <View style={[styles.statDoboz, dobozSzin]}>
+            <Text style={[styles.statSzam, { color: szinek.szoveg }]}>{kedvencDb}</Text>
+            <Text style={[styles.statFelirat, { color: szinek.masodlagos }]}>Kedvenc</Text>
+          </View>
+        </View>
 
         {/* Új bejegyzés */}
         <TextInput
@@ -91,16 +107,26 @@ export default function App() {
         />
         <Button title="Hozzáadás" onPress={ujBejegyzesHozzaadasa} />
 
-        {/* Keresés és szűrés */}
-        <TextInput
-          style={[inputStilus, { marginTop: 16 }]}
-          placeholder="Keresés cím vagy helyszín alapján..."
-          placeholderTextColor={szinek.masodlagos}
-          value={kereses}
-          onChangeText={setKereses}
-        />
+        {/* 2. feladat: keresősor – a TextInput kitölti a helyet, a gomb fix széles */}
+        <View style={styles.keresoSor}>
+          <TextInput
+            style={[inputStilus, styles.keresoInput]}
+            placeholder="Keresés cím vagy helyszín alapján..."
+            placeholderTextColor={szinek.masodlagos}
+            value={kereses}
+            onChangeText={setKereses}
+          />
+          <View style={styles.keresoGomb}>
+            <Button title="Törlés" onPress={() => setKereses('')} />
+          </View>
+        </View>
+
         <View style={styles.szurok}>
-          <Button title="Összes" color={szuro === 'osszes' ? '#2e7d32' : '#888'} onPress={() => setSzuro('osszes')} />
+          <Button
+            title="Összes"
+            color={szuro === 'osszes' ? '#2e7d32' : '#888'}
+            onPress={() => setSzuro('osszes')}
+          />
           <Button
             title="Kedvencek"
             color={szuro === 'kedvencek' ? '#2e7d32' : '#888'}
@@ -117,12 +143,13 @@ export default function App() {
           Találatok: {szurtBejegyzesek.length} bejegyzés
         </Text>
 
-        {/* Lista vagy betöltési üzenet */}
         {betolt ? (
-          <Text style={[styles.uzenet, { color: szinek.szoveg }]}>Bejegyzések betöltése...</Text>
+          <Text style={[styles.uzenet, { color: szinek.szoveg }]}>
+            Bejegyzések betöltése...
+          </Text>
         ) : (
           <ScrollView style={styles.lista}>
-            {szurtBejegyzesek.map((b) => (
+            {szurtBejegyzesek.map(b => (
               <Bejegyzes
                 key={b.id}
                 cim={b.cim}
@@ -150,15 +177,43 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginBottom: 8,
   },
-  statisztika: {
-    fontSize: 16,
+  statSor: {
+    flexDirection: 'row',
+    gap: 10,
     marginVertical: 10,
+  },
+  statDoboz: {
+    flex: 1, // a két doboz egyenlő szélességű
+    padding: 10,
+    borderWidth: 1,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  statSzam: {
+    fontSize: 22,
+    fontWeight: 'bold',
+  },
+  statFelirat: {
+    fontSize: 13,
   },
   input: {
     borderWidth: 1,
     borderRadius: 6,
     padding: 8,
     marginBottom: 8,
+  },
+  keresoSor: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 16,
+  },
+  keresoInput: {
+    flex: 1, // kitölti a maradék helyet
+    marginBottom: 0,
+  },
+  keresoGomb: {
+    width: 90, // rögzített szélesség
   },
   szurok: {
     flexDirection: 'row',
